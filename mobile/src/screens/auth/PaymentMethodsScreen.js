@@ -17,7 +17,10 @@ export function PaymentMethodsScreen({ navigation }) {
 
   async function load() {
     try {
-      setMethods(await fetchPaymentMethods());
+      setLoading(true);
+      // fetchPaymentMethods ya normaliza el array internamente
+      const response = await fetchPaymentMethods();
+      setMethods(response || []);
     } catch (error) {
       showDialog({
         title: 'Error',
@@ -59,9 +62,14 @@ export function PaymentMethodsScreen({ navigation }) {
           ListEmptyComponent={<Text style={styles.empty}>Todavía no agregaste medios de pago</Text>}
           renderItem={({ item }) => (
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>{item.tipo}</Text>
-              <Text style={styles.cardMeta}>Titular: {item.titular}</Text>
-              <Text style={styles.cardMeta}>Terminada en {item.ultimos_digitos}</Text>
+              {/* Usa el label dinámico procesado o cae en el mapeo secundario por seguridad */}
+              <Text style={styles.cardTitle}>{item.label || item.titular}</Text>
+              <Text style={styles.cardMeta}>
+                Moneda: {item.currency} | Tipo: {item.type === 'credit_card' ? 'Tarjeta' : 'Cuenta Bancaria'}
+              </Text>
+              {item.type === 'credit_card' && item.card_exp_month && (
+                <Text style={styles.cardMeta}>Vence: {item.card_exp_month}/{item.card_exp_year}</Text>
+              )}
             </View>
           )}
         />
@@ -83,6 +91,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   cardTitle: { ...typography.bodyBold, color: colors.brown },
-  cardMeta: { ...typography.captionMd, marginTop: 4 },
+  cardMeta: { ...typography.captionMd, marginTop: 4, color: colors.textMuted || '#666' },
   empty: { ...typography.captionMd, textAlign: 'center', marginVertical: spacing.lg },
 });

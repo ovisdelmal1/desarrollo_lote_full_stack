@@ -121,41 +121,67 @@ export async function submitKyc({ first_name, last_name, legal_address, country,
   });
 }
 
-// ─── MEDIOS DE PAGO ───────────────────────────────────────────
-
 /**
  * Lista medios de pago del usuario
  */
 export async function fetchPaymentMethods() {
   const data = await apiRequest('/payment-methods', { auth: true });
-  // Normalizar al formato que espera PaymentMethodsScreen
-  return (data.payment_methods || []).map(pm => ({
-    id:              pm.id,
-    tipo:            pm.type === 'credit_card' ? 'Tarjeta de crédito' : 'Cuenta bancaria',
-    titular:         pm.label || '',
-    ultimos_digitos: pm.card_last4 || pm.account_number || '',
-    currency:        pm.currency,
+  
+  // Tu backend devuelve { payment_methods: rows }
+  const listaOriginal = data.payment_methods || [];
+
+  // Mapeamos asegurando que convivan los nombres nativos del backend
+  // con los que requiere tu FlatList para mostrar la información
+  return listaOriginal.map(pm => ({
+    id: pm.id,
+    type: pm.type,
+    label: pm.label, // El label autogenerado en tu backend: "Visa ****1234" o "Banco - 1234..."
+    currency: pm.currency,
+    card_brand: pm.card_brand,
+    card_last4: pm.card_last4,
+    card_exp_month: pm.card_exp_month,
+    card_exp_year: pm.card_exp_year,
+    bank_name: pm.bank_name,
+    account_number: pm.account_number,
+    
+    // Mantenemos estos por compatibilidad si otra sección del código los usa
+    tipo: pm.type === 'credit_card' ? 'Tarjeta de crédito' : 'Cuenta bancaria',
+    titular: pm.label || '',
+    ultimos_digitos: pm.type === 'credit_card' ? pm.card_last4 : pm.account_number,
   }));
 }
 
 /**
- * Agrega un medio de pago
- * @param {object} payload - { tipo, titular, ultimos_digitos }
- * tipo: 'Tarjeta de crédito' | 'Cuenta bancaria' | 'Cheque certificado'
+ * Agrega un medio de pago con soporte de menús desplegables e inputs completos
+ * @param {object} payload - { type, currency, card_brand, card_last4, card_exp_month, card_exp_year, bank_name, account_number }
  */
-export async function addPaymentMethod({ tipo, titular, ultimos_digitos }) {
-  // Mapear del formato del frontend al del backend
-  const isTarjeta = tipo === 'Tarjeta de crédito';
+export async function addPaymentMethod(payload) {
+  // Desestructuramos para procesar y enviar limpias las variables numéricas a express-validator
+  const { 
+    type, 
+    currency, 
+    card_brand, 
+    card_last4, 
+    card_exp_month, 
+    card_exp_year, 
+    bank_name, 
+    account_number 
+  } = payload;
+
+  const isTarjeta = type === 'credit_card';
+
   return apiRequest('/payment-methods', {
     method: 'POST',
     auth:   true,
     body: {
-      type:           isTarjeta ? 'credit_card' : 'bank_account',
-      currency:       'ARS',
-      card_brand:     isTarjeta ? titular : undefined,
-      card_last4:     isTarjeta ? String(ultimos_digitos).slice(-4) : undefined,
-      bank_name:      !isTarjeta ? titular : undefined,
-      account_number: !isTarjeta ? ultimos_digitos : undefined,
+      type,
+      currency: currency || 'ARS',
+      card_brand:     isTarjeta ? (card_brand || 'Tarjeta') : undefined,
+      card_last4:     isTarjeta ? String(card_last4) : undefined,
+      card_exp_month: isTarjeta ? (parseInt(card_exp_month, 10) || null) : undefined,
+      card_exp_year:  isTarjeta ? (parseInt(card_exp_year, 10) || null) : undefined,
+      bank_name:      !isTarjeta ? (bank_name || 'Banco') : undefined,
+      account_number: !isTarjeta ? String(account_number) : undefined,
     },
   });
 }

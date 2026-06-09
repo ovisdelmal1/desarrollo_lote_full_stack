@@ -27,6 +27,19 @@ export function ProfileScreen() {
     });
   }
 
+  function handleOpenMyData() {
+    const parent = navigation?.getParent?.();
+    if (parent?.navigate) {
+      parent.navigate('MyData');
+      return;
+    }
+    navigation.navigate('MyData');
+  }
+
+  // Compatibilidad: toma el nombre ya sea del login inicial (nombre) o del backend formal (first_name)
+  const userDisplayName = user?.first_name || user?.nombre || 'Usuario';
+  const userDisplayLastName = user?.last_name || user?.apellido || '';
+
   return (
     <ScreenLayout shape="lavender" safe>
       <ScreenHeader title="Perfil" subtitle="Tu cuenta en Loté" shape="teal" embedded />
@@ -34,15 +47,32 @@ export function ProfileScreen() {
         <Surface style={styles.profileCard}>
           <MaterialIcons name="account-circle" size={72} color={colors.brown} />
           <Text style={styles.name}>
-            {user?.nombre} {user?.apellido}
+            {userDisplayName} {userDisplayLastName}
           </Text>
           <Text style={styles.email}>{user?.email}</Text>
         </Surface>
 
-        <ListTile title="Mis datos" icon="badge" onPress={() => {}} />
-        <ListTile title="Medios de pago" icon="credit-card" onPress={() => navigation.navigate('PaymentMethods')} />
-        <ListTile title="Notificaciones" icon="notifications-none" onPress={() => {}} />
-        <ListTile title="Seguridad" icon="lock-outline" onPress={() => {}} />
+        {/* BOTÓN "MIS DATOS" ACTIVADO */}
+        <ListTile 
+          title="Mis datos" 
+          icon="badge" 
+          onPress={handleOpenMyData} 
+        />
+        <ListTile 
+          title="Medios de pago" 
+          icon="credit-card" 
+          onPress={() => navigation.navigate('PaymentMethods')} 
+        />
+        <ListTile 
+          title="Notificaciones" 
+          icon="notifications-none" 
+          onPress={() => {}} 
+        />
+        <ListTile 
+          title="Seguridad" 
+          icon="lock-outline" 
+          onPress={() => {}} 
+        />
 
         <Button title="Cerrar sesión" variant="outline" onPress={handleLogout} style={styles.logout} />
       </ScrollView>

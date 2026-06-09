@@ -12,6 +12,8 @@ import { WonAuctionScreen } from '../screens/auctions/WonAuctionScreen';
 import { DeliveryConfirmationScreen } from '../screens/auctions/DeliveryConfirmationScreen';
 import { NewItemScreen } from '../screens/items/NewItemScreen';
 
+import { MyDataScreen } from '../screens/MyDataScreen';
+
 const Stack = createNativeStackNavigator();
 
 export function AuthStack() {
@@ -38,6 +40,9 @@ export function AppStack() {
       <Stack.Screen name="NewItem" component={NewItemScreen} />
       <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
       <Stack.Screen name="AddPayment" component={AddPaymentScreen} />
+      
+      {/* 2. DECLARAR LA NUEVA RUTA AQUÍ (Coincidiendo con name="MyData") */}
+      <Stack.Screen name="MyData" component={MyDataScreen} />
     </Stack.Navigator>
   );
 }

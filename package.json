@@ -6,6 +6,7 @@
     "mobile": "cd mobile && npm start"
   },
   "dependencies": {
+    "@react-native-picker/picker": "^2.11.4",
     "expo": "~54.0.0"
   }
 }
